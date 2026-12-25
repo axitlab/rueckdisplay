@@ -2288,9 +2288,17 @@ var qrcode = function() {
 
 }();
 </script><script>
-// Fester Text oder QR-Code. Die App setzt die Daten beim Anlegen ein (Notes.java).
+// Fester Text, Laufschrift, QR-Code, Tage bis zu einem Datum oder Intervall-Timer.
+// Die App setzt die Daten beim Anlegen ein (Notes.java).
 var D = "__DATA__";
 var c = document.getElementById('c'), g = c.getContext('2d');
+var RAIN = ['#ff4d6d', '#ff8c42', '#ffd23f', '#52e3a4', '#4cc9f0', '#c77dff'];
+function ink(x0, x1, period) {
+  if (D.c != 'rainbow') return D.c || '#fff';
+  var n = period ? Math.max(1, Math.ceil((x1 - x0) / period)) : 1, gr = g.createLinearGradient(x0, 0, x1, 0), k = RAIN.length;
+  for (var i = 0; i <= n * k; i++) gr.addColorStop(i / (n * k), RAIN[i % k]);
+  return gr;
+}
 function lines(text, size, max) {
   g.font = '600 ' + size + 'px sans-serif';
   var out = [], paras = text.split('\n');
@@ -2305,11 +2313,11 @@ function lines(text, size, max) {
   for (var k = 0; k < out.length; k++) if (g.measureText(out[k]).width > max) return null;
   return out;
 }
-function text(x, y, w, h) {
+function text(t, x, y, w, h, color) {
   var size = Math.floor(h * .6), l = null;
-  for (; size > 12; size = Math.floor(size * .92)) { l = lines(D.t, size, w); if (l && l.length * size * 1.18 <= h) break; l = null; }
-  if (!l) { size = 12; l = lines(D.t, size, 1e9); }
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (; size > 12; size = Math.floor(size * .92)) { l = lines(t, size, w); if (l && l.length * size * 1.18 <= h) break; l = null; }
+  if (!l) { size = 12; l = lines(t, size, 1e9); }
+  g.fillStyle = color || ink(x, x + w); g.textAlign = 'center'; g.textBaseline = 'middle';
   var top = y + h / 2 - (l.length - 1) * size * 1.18 / 2;
   for (var i = 0; i < l.length; i++) g.fillText(l[i], x + w / 2, top + i * size * 1.18);
 }
@@ -2323,17 +2331,94 @@ function code(x, y, w, h) {
   g.fillStyle = '#000';
   for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + (k + 4) * cell, y0 + (r + 4) * cell, cell, cell);
 }
+// Tage bis zu einem Datum: große Zahl, darunter "Tage" und wofür.
+function days() {
+  var p = D.date.split('-'), to = new Date(+p[0], p[1] - 1, +p[2]), now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((to - from) / 86400000);
+}
+function count(x, y, w, h) {
+  var n = days();
+  if (n <= 0) { text(D.t ? D.done + '\n' + D.t : D.done, x, y, w, h); return; }
+  text(String(n), x, y, w, h * .62);
+  text((n == 1 ? D.one : D.many) + (D.t ? '\n' + D.t : ''), x, y + h * .62, w, h * .38, '#fff');
+}
+// Intervalle: Tippen startet und hält an. Die Zeit läuft auch weiter, während das Display ruht.
+var T = { on: false, done: 0, since: 0 };
+function spent() { return T.done + (T.on ? Date.now() - T.since : 0); }
+function clock(s) { s = Math.ceil(s); return s >= 60 ? Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : String(s); }
+function timer(x, y, w, h) {
+  var work = +D.work, rest = +D.rest, rounds = +D.rounds, all = rounds * (work + rest) - rest, t = spent() / 1000;
+  if (t >= all) { T.on = false; T.done = all * 1000; text(D.end, x, y, w, h); return; }
+  var round = Math.floor(t / (work + rest)), into = t - round * (work + rest), resting = into >= work, left = resting ? work + rest - into : work - into;
+  var grey = '#9a9a9a';
+  text(!T.on && t == 0 ? D.go : !T.on ? D.pause : resting ? D.lrest : D.lwork, x, y, w, h * .2, resting || !T.on ? grey : '#fff');
+  text(clock(left), x, y + h * .2, w, h * .58, resting ? grey : null);
+  text((round + 1) + ' / ' + rounds, x, y + h * .8, w, h * .2, grey);
+}
 function draw() {
   var w = c.width = innerWidth, h = c.height = innerHeight;
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   var left = w / h > 1.5 ? w * .31 : 0, pad = Math.min(w, h) * .05; // links sitzen die Kameras
   var m = Math.floor(Date.now() / 60000), dx = (m % 5 - 2) * 2, dy = (Math.floor(m / 5) % 5 - 2) * 2; // wandert, damit nichts einbrennt
   var x = left + pad + dx, y = pad + dy, aw = w - left - 2 * pad, ah = h - 2 * pad;
-  if (D.qr) { try { code(x, y, aw, ah); return; } catch (e) {} }
-  text(x, y, aw, ah);
+  if (D.m == 'qr') { try { code(x, y, aw, ah); return; } catch (e) {} }
+  if (D.m == 'count') count(x, y, aw, ah);
+  else if (D.m == 'timer') timer(x, y, aw, ah);
+  else text(D.t, x, y, aw, ah);
 }
+// Laufschrift wie auf einer LED-Tafel: Der Text wird klein gezeichnet, jeder Bildpunkt davon ist eine Leuchte.
+// Er läuft spaltenweise von rechts nach links durch und beginnt wieder von vorn.
+var ROWS = 20, led = null, grid = null, t0 = 0;
+function matrix() {
+  var line = D.t.replace(/\s*\n\s*/g, '  ·  '), o = document.createElement('canvas'), x = o.getContext('2d'), font = '700 ' + (ROWS - 2) + 'px sans-serif';
+  x.font = font;
+  o.width = Math.max(1, Math.ceil(x.measureText(line).width) + 2); o.height = ROWS;
+  x = o.getContext('2d');
+  x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'middle';
+  x.fillText(line, 1, ROWS / 2 + 2);
+  var d = x.getImageData(0, 0, o.width, ROWS).data, cols = [];
+  for (var i = 0; i < o.width; i++) { var col = []; for (var r = 0; r < ROWS; r++) col.push(d[(r * o.width + i) * 4 + 3] > 96); cols.push(col); }
+  return cols;
+}
+function run(now) {
+  var w = innerWidth, h = innerHeight, p = h / ROWS, n = Math.ceil(w / p), rad = p * .4;
+  if (c.width != w || c.height != h || !grid) {
+    c.width = w; c.height = h;
+    grid = document.createElement('canvas'); grid.width = w; grid.height = h;
+    var q = grid.getContext('2d');
+    q.fillStyle = '#000'; q.fillRect(0, 0, w, h);
+    q.fillStyle = '#17171a';
+    for (var i = 0; i < n; i++) for (var r = 0; r < ROWS; r++) { q.beginPath(); q.arc((i + .5) * p, (r + .5) * p, rad, 0, 7); q.fill(); }
+  }
+  if (!led) led = matrix();
+  if (!t0) t0 = now;
+  var shift = Math.floor((now - t0) * .018) % (led.length + n), rain = D.c == 'rainbow'; // 18 Spalten in der Sekunde
+  g.drawImage(grid, 0, 0);
+  if (!rain) g.fillStyle = D.c || '#fff';
+  for (var i = 0; i < n; i++) {
+    var col = led[i - n + shift];
+    if (!col) continue;
+    if (rain) g.fillStyle = RAIN[Math.floor((i - n + shift) / 9) % RAIN.length];
+    for (var r = 0; r < ROWS; r++) if (col[r]) {
+      var cx = (i + .5) * p, cy = (r + .5) * p;
+      g.globalAlpha = .22; g.beginPath(); g.arc(cx, cy, p * .62, 0, 7); g.fill();
+      g.globalAlpha = 1; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+    }
+  }
+  requestAnimationFrame(run);
+}
+function beat() { draw(); if (T.on) requestAnimationFrame(beat); }
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-addEventListener('resize', draw);
-setInterval(draw, 60000);
-draw();
+if (D.m == 'run') requestAnimationFrame(run);
+else {
+  addEventListener('resize', draw);
+  setInterval(draw, D.m == 'timer' ? 1000 : 60000);
+  if (D.m == 'timer') addEventListener('click', function () {
+    if (spent() / 1000 >= +D.rounds * (+D.work + +D.rest) - +D.rest) { T.done = 0; T.on = false; }
+    else if (T.on) { T.done = spent(); T.on = false; }
+    else { T.since = Date.now(); T.on = true; beat(); }
+    draw();
+  });
+  draw();
+}
 </script></body></html>

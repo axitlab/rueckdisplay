@@ -79,6 +79,12 @@ final class Scene {
         return s;
     }
 
+    static synchronized void rename(Context c, String id, String title) {
+        List<Scene> l = new ArrayList<Scene>();
+        for (Scene s : owned(c)) l.add(s.id.equals(id) ? new Scene(s.id, s.kind, title, s.file) : s);
+        save(c, l);
+    }
+
     static synchronized void remove(Context c, Scene gone) {
         List<Scene> l = new ArrayList<Scene>();
         for (Scene s : owned(c)) if (!s.id.equals(gone.id)) l.add(s);
@@ -86,6 +92,7 @@ final class Scene {
         gone.media(c).delete();
         gone.picture(c).delete();
         Look.forget(c, gone.id);
+        App.prefs(c).edit().remove("note." + gone.id).apply();
     }
 
     private static List<Scene> owned(Context c) {

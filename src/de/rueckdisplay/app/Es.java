@@ -228,6 +228,10 @@ final class Es {
           "Modo noche desde");
         p("Night mode until",
           "Modo noche hasta");
+        p("Cycle through my folder only",
+          "Rotar solo mi carpeta");
+        p("Turns the folder into a photo slideshow",
+          "Convierte la carpeta en un pase de fotos");
         p("Rotate",
           "Girar");
         p("Preview on this display",
@@ -296,8 +300,12 @@ final class Es {
           "Todo su contenido de una vez");
         p("Text or QR code",
           "Texto o código QR");
-        p("Always visible",
-          "Siempre visible");
+        p("Fixed or scrolling",
+          "Fijo o en movimiento");
+        p("Countdown and timer",
+          "Cuenta atrás y temporizador");
+        p("Days until a date, intervals",
+          "Días hasta una fecha, intervalos");
         p(". Tap for the preview",
           ". Toca para ver la vista previa");
         p("Font, color and size",
@@ -314,16 +322,46 @@ final class Es {
           "Seleccionar");
         p("Customize its clock",
           "Ajustar su reloj");
+        p("Edit",
+          "Editar");
         p("Remove it from the selection? Your original file is kept.",
           "¿Quitarla de la selección? Tu archivo original se conserva.");
+        p("White|Yellow|Orange|Red|Purple|Blue|Green|Multicolor",
+          "Blanco|Amarillo|Naranja|Rojo|Morado|Azul|Verde|Multicolor");
         p("Text, link or Wi-Fi details",
           "Texto, enlace o datos del wifi");
         p("Appears as a scene of its own, large and without the clock. You can turn the clock back on there.",
           "Aparece como una escena propia, en grande y sin reloj. Puedes volver a activar el reloj en ella.");
+        p("Show as scrolling text",
+          "Mostrar como texto en movimiento");
         p("Show as text",
           "Mostrar como texto");
         p("Show as QR code",
           "Mostrar como código QR");
+        p("Days until a date",
+          "Días hasta una fecha");
+        p("Interval timer",
+          "Temporizador de intervalos");
+        p("What for, such as holiday",
+          "Para qué, por ejemplo vacaciones");
+        p("Date, such as 22/11/2027",
+          "Fecha, por ejemplo 22/11/2027");
+        p("Shows in large digits how many days are left.",
+          "Muestra en grande cuántos días faltan.");
+        p("Save",
+          "Guardar");
+        p("Please enter the date as day/month/year, such as 22/11/2027.",
+          "Escribe la fecha como día/mes/año, por ejemplo 22/11/2027.");
+        p("Work in seconds",
+          "Trabajo en segundos");
+        p("Rest in seconds",
+          "Descanso en segundos");
+        p("Rounds",
+          "Rondas");
+        p("Work, rest and rounds. On the back, a tap starts and pauses it.",
+          "Trabajo, descanso y rondas. Detrás, un toque lo inicia y lo pausa.");
+        p("Please enter whole numbers: seconds up to 3600, rounds up to 99.",
+          "Escribe números enteros: segundos hasta 3600, rondas hasta 99.");
         p(" scene",
           " escena");
         p(" scenes",
@@ -384,6 +422,24 @@ final class Es {
           "De la imagen");
         p("Color from the picture ",
           "Color de la imagen ");
+        p("Countdown",
+          "Cuenta atrás");
+        p("day",
+          "día");
+        p("days",
+          "días");
+        p("Today!",
+          "¡Hoy!");
+        p("Tap to start",
+          "Toca para empezar");
+        p("Paused",
+          "Pausa");
+        p("Work",
+          "Trabajo");
+        p("Rest",
+          "Descanso");
+        p("Finished",
+          "Fin");
         p("Music: ",
           "Música: ");
         p(": This is not a font with digits. TTF, OTF and ZIP work.",

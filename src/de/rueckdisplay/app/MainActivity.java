@@ -141,7 +141,7 @@ public class MainActivity extends Page {
         check(l, t("Anderer Videoplayer", "Other video player"), t("Falls Videos schwarz bleiben", "If videos stay black"), "player", false);
         check(l, t("Akkustand zeigen", "Show battery level"), t("Bei der Uhr, auch während des Ladens", "By the clock, also while charging"), "battery", false);
         cycle = row(l, t("Hauptscreens durchwechseln", "Cycle through scenes"), t("Alle der Reihe nach", "All of them, one after another"), new Runnable() { public void run() {
-            int[] steps = {0, 5, 15, 30, 60};
+            int[] steps = {0, 1, 5, 15, 30, 60};
             int at = 0;
             for (int i = 0; i < steps.length; i++) if (steps[i] == App.cycle(MainActivity.this)) at = i;
             App.prefs(MainActivity.this).edit().putInt("cycle", steps[(at + 1) % steps.length]).putLong("cycled", System.currentTimeMillis()).apply();
@@ -150,6 +150,7 @@ public class MainActivity extends Page {
         check(l, t("Nachtruhe", "Night mode"), t("In dieser Zeit bleibt das Rückdisplay schwarz", "The rear display stays black during these hours"), "night", false);
         nightFrom = row(l, t("Nachtruhe von", "Night mode from"), null, new Runnable() { public void run() { hour("nightfrom", App.nightFrom(MainActivity.this)); }});
         nightTo = row(l, t("Nachtruhe bis", "Night mode until"), null, new Runnable() { public void run() { hour("nightto", App.nightTo(MainActivity.this)); }});
+        check(l, t("Nur aus meinem Ordner wechseln", "Cycle through my folder only"), t("So wird der Ordner zur Fotoschau", "Turns the folder into a photo slideshow"), "cyclefolder", false);
         rotate = row(l, t("Drehen", "Rotate"), null, new Runnable() { public void run() {
             App.prefs(MainActivity.this).edit().putInt("rot", (App.rotation(MainActivity.this) + 90) % 360).apply();
             changed("rot");
@@ -286,11 +287,14 @@ public class MainActivity extends Page {
             Card folder = card(new Icon(this, Icon.FOLDER), dir ? Folder.name(this) : t("Eigener Ordner", "Your own folder"), new Runnable() { public void run() { askFolder(); }});
             file.note(t("Video, Bild oder HTML", "Video, image or HTML"));
             folder.note(dir ? scenes() : t("Alles darin auf einmal", "Everything in it at once"));
-            Card note = card(new Icon(this, Icon.PLUS), t("Text oder QR-Code", "Text or QR code"), new Runnable() { public void run() { askNote(); }});
-            note.note(t("Immer sichtbar", "Always visible"));
+            Card note = card(new Icon(this, Icon.PLUS), t("Text oder QR-Code", "Text or QR code"), new Runnable() { public void run() { askNote(null); }});
+            note.note(t("Fest oder als Laufschrift", "Fixed or scrolling"));
+            Card timers = card(new Icon(this, Icon.PLUS), t("Countdown und Timer", "Countdown and timer"), new Runnable() { public void run() { askTimers(); }});
+            timers.note(t("Tage bis zu einem Datum, Intervalle", "Days until a date, intervals"));
             place(0, file);
             place(1, folder);
             place(2, note);
+            place(3, timers);
             for (int i = 0; i < all.size(); i++) {
                 final Scene s = all.get(i);
                 ImageView picture = new ImageView(this);
@@ -298,7 +302,7 @@ public class MainActivity extends Page {
                 Card c = card(picture, s.title(), new Runnable() { public void run() { choose(s); }});
                 c.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { askScene(s); return true; }});
                 cards.put(s.id, c);
-                place(i + 3, c);
+                place(i + 4, c);
             }
         }
         String before = now == null ? "" : now.id;
@@ -352,6 +356,7 @@ public class MainActivity extends Page {
                 "This scene comes from your folder. Delete or move the file there and it disappears here too.") : null);
         q.row(t("Auswählen", "Select"), Ui.TEXT, false, new Runnable() { public void run() { choose(s); }});
         q.row(t("Uhr dafür anpassen", "Customize its clock"), Ui.TEXT, false, new Runnable() { public void run() { openClock(s); }});
+        if (Notes.stored(this, s.id) != null) q.row(t("Ändern", "Edit"), Ui.TEXT, false, new Runnable() { public void run() { change(s); }});
         if (s.own() && !s.folder) q.row(t("Entfernen", "Remove"), Ui.RED, false, new Runnable() { public void run() { askRemove(s); }});
         ask(q.button(t("Abbrechen", "Cancel"), false, null));
     }
@@ -367,36 +372,104 @@ public class MainActivity extends Page {
 
     private void showBusy(String s) { busy.setText(s); busy.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE); }
 
-    // Fester Text oder QR-Code
-    private void askNote() {
-        final android.widget.EditText in = new android.widget.EditText(this);
+    // Text, Laufschrift, QR-Code, Countdown und Timer als eigene Hauptscreens
+    private android.widget.EditText field(String hint, int type, String text, int lines) {
+        android.widget.EditText in = new android.widget.EditText(this);
         in.setTextSize(16);
         in.setTextColor(Ui.TEXT);
         in.setHintTextColor(Ui.GRAY);
-        in.setHint(t("Text, Link oder WLAN-Daten", "Text, link or Wi-Fi details"));
+        in.setHint(hint);
         in.setTypeface(Fonts.plain(this));
-        in.setMinLines(2);
-        in.setMaxLines(5);
-        in.setGravity(Gravity.TOP);
+        in.setInputType(type);
+        if (lines > 1) { in.setMinLines(2); in.setMaxLines(lines); in.setGravity(Gravity.TOP); } else in.setSingleLine(true);
         in.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(Notes.MAX)});
         in.setBackground(Ui.plate(Ui.LINE, dp(14)));
         in.setPadding(dp(14), dp(12), dp(14), dp(12));
+        if (text != null) in.setText(text);
+        return in;
+    }
+    /** Reihe mit Farben zum Antippen, der Regenbogenring steht für bunt. ink[0] ist die gewählte. */
+    private LinearLayout inks(final int[] ink) {
+        final LinearLayout l = new LinearLayout(this);
+        String[] names = Lang.list("Weiß|Gelb|Orange|Rot|Violett|Blau|Grün|Bunt", "White|Yellow|Orange|Red|Purple|Blue|Green|Multicolor");
+        for (int i = 0; i < Notes.INKS.length; i++) {
+            final int k = i;
+            Dot d = new Dot(this, Notes.INKS[i], names[i], new View.OnClickListener() { public void onClick(View v) {
+                ink[0] = k;
+                for (int j = 0; j < l.getChildCount(); j++) ((Dot) l.getChildAt(j)).select(j == k);
+            }});
+            d.select(i == ink[0]);
+            l.addView(d, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        return l;
+    }
+    private void askNote(final Scene old) {
+        final String[] was = old == null ? null : Notes.stored(this, old.id);
+        final int[] ink = {was == null ? 0 : Notes.ink(was)};
+        final android.widget.EditText in = field(t("Text, Link oder WLAN-Daten", "Text, link or Wi-Fi details"), android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, was == null ? null : was[2], 5);
         ask(new Sheet(this, t("Text oder QR-Code", "Text or QR code"), t("Erscheint als eigener Hauptscreen, groß und ohne Uhr. Die Uhr kannst du dort wieder einschalten.",
                 "Appears as a scene of its own, large and without the clock. You can turn the clock back on there."))
-                .add(in, 16)
-                .button(t("Als Text zeigen", "Show as text"), true, new Runnable() { public void run() { makeNote(in.getText().toString(), false); }})
-                .button(t("Als QR-Code zeigen", "Show as QR code"), false, new Runnable() { public void run() { makeNote(in.getText().toString(), true); }})
+                .add(in, 16).add(inks(ink), 8)
+                .button(t("Als Laufschrift zeigen", "Show as scrolling text"), true, new Runnable() { public void run() { makeNote(old, Notes.fields(Notes.RUN, ink[0], in.getText().toString().trim(), "", "", "")); }})
+                .button(t("Als Text zeigen", "Show as text"), false, new Runnable() { public void run() { makeNote(old, Notes.fields(Notes.TEXT, ink[0], in.getText().toString().trim(), "", "", "")); }})
+                .button(t("Als QR-Code zeigen", "Show as QR code"), false, new Runnable() { public void run() { makeNote(old, Notes.fields(Notes.QR, ink[0], in.getText().toString().trim(), "", "", "")); }})
                 .button(t("Abbrechen", "Cancel"), false, null));
     }
-    private void makeNote(String text, boolean qr) {
-        if (text.trim().isEmpty()) return;
+    private void askTimers() {
+        Sheet q = new Sheet(this, t("Countdown und Timer", "Countdown and timer"), null);
+        q.row(t("Tage bis zu einem Datum", "Days until a date"), Ui.TEXT, false, new Runnable() { public void run() { askCount(null); }});
+        q.row(t("Intervall-Timer", "Interval timer"), Ui.TEXT, false, new Runnable() { public void run() { askTimer(null); }});
+        ask(q.button(t("Abbrechen", "Cancel"), false, null));
+    }
+    private void askCount(final Scene old) {
+        final String[] was = old == null ? null : Notes.stored(this, old.id);
+        final int[] ink = {was == null ? 1 : Notes.ink(was)};
+        final android.widget.EditText what = field(t("Wofür, zum Beispiel Urlaub", "What for, such as holiday"), android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, was == null ? null : was[2], 1);
+        final android.widget.EditText day = field(t("Datum, zum Beispiel 22/11/2027", "Date, such as 22/11/2027"), android.text.InputType.TYPE_CLASS_DATETIME | android.text.InputType.TYPE_DATETIME_VARIATION_DATE, was == null ? null : Notes.shown(was[3]), 1);
+        ask(new Sheet(this, t("Tage bis zu einem Datum", "Days until a date"), t("Zeigt groß, wie viele Tage noch fehlen.", "Shows in large digits how many days are left."))
+                .add(what, 16).add(day, 8).add(inks(ink), 8)
+                .button(t("Speichern", "Save"), true, new Runnable() { public void run() {
+                    String iso = Notes.date(day.getText().toString());
+                    if (iso == null) { say(t("Das ging nicht", "That didn't work"), t("Bitte gib das Datum als Tag/Monat/Jahr ein, zum Beispiel 22/11/2027.", "Please enter the date as day/month/year, such as 22/11/2027.")); return; }
+                    makeNote(old, Notes.fields(Notes.COUNT, ink[0], what.getText().toString().trim(), iso, "", ""));
+                }})
+                .button(t("Abbrechen", "Cancel"), false, null));
+    }
+    private void askTimer(final Scene old) {
+        final String[] was = old == null ? null : Notes.stored(this, old.id);
+        final int[] ink = {was == null ? 6 : Notes.ink(was)};
+        int number = android.text.InputType.TYPE_CLASS_NUMBER;
+        final android.widget.EditText work = field(t("Belastung in Sekunden", "Work in seconds"), number, was == null ? "30" : was[3], 1);
+        final android.widget.EditText rest = field(t("Erholung in Sekunden", "Rest in seconds"), number, was == null ? "15" : was[4], 1);
+        final android.widget.EditText rounds = field(t("Runden", "Rounds"), number, was == null ? "8" : was[5], 1);
+        ask(new Sheet(this, t("Intervall-Timer", "Interval timer"), t("Belastung, Erholung und Runden. Hinten startet und pausiert ein Tippen.", "Work, rest and rounds. On the back, a tap starts and pauses it."))
+                .add(Ui.label(this, t("Belastung in Sekunden", "Work in seconds"), 13, Ui.GRAY, Fonts.plain(this)), 16).add(work, 4)
+                .add(Ui.label(this, t("Erholung in Sekunden", "Rest in seconds"), 13, Ui.GRAY, Fonts.plain(this)), 10).add(rest, 4)
+                .add(Ui.label(this, t("Runden", "Rounds"), 13, Ui.GRAY, Fonts.plain(this)), 10).add(rounds, 4)
+                .add(inks(ink), 8)
+                .button(t("Speichern", "Save"), true, new Runnable() { public void run() {
+                    int w = Notes.number(work.getText().toString(), 1, 3600), r = Notes.number(rest.getText().toString(), 0, 3600), n = Notes.number(rounds.getText().toString(), 1, 99);
+                    if (w < 0 || r < 0 || n < 0) { say(t("Das ging nicht", "That didn't work"), t("Bitte gib ganze Zahlen ein: Sekunden bis 3600, Runden bis 99.", "Please enter whole numbers: seconds up to 3600, rounds up to 99.")); return; }
+                    makeNote(old, Notes.fields(Notes.TIMER, ink[0], "", String.valueOf(w), String.valueOf(r), String.valueOf(n)));
+                }})
+                .button(t("Abbrechen", "Cancel"), false, null));
+    }
+    private void change(Scene s) {
+        String[] f = Notes.stored(this, s.id);
+        if (f == null) return;
+        if (Notes.mode(f) == Notes.COUNT) askCount(s); else if (Notes.mode(f) == Notes.TIMER) askTimer(s); else askNote(s);
+    }
+    private void makeNote(Scene old, String[] f) {
+        if (Notes.mode(f) <= Notes.RUN && f[2].isEmpty()) return;
         try {
-            Scene s = Notes.make(this, text.trim(), qr);
+            Scene s = old;
+            if (old == null) s = Notes.make(this, f); else Notes.change(this, old, f);
+            shown = ""; // auch der Name auf der Karte ist neu
             Scene.select(this, s);
             if (onScene != null) onScene.run();
             changed("scene");
         } catch (Exception e) {
-            App.log("Text oder QR-Code: " + e);
+            App.log("Eigener Hauptscreen: " + e);
             say(t("Das ging nicht", "That didn't work"), String.valueOf(e.getMessage()));
         }
     }

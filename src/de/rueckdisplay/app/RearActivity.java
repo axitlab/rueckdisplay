@@ -73,10 +73,11 @@ public class RearActivity extends Activity {
         long now = System.currentTimeMillis(), last = App.prefs(this).getLong("cycled", 0);
         if (last == 0 || last > now) { App.prefs(this).edit().putLong("cycled", now).apply(); return; }
         if (now - last < min * 60000L) return;
-        java.util.List<Scene> all = Scene.all(this);
-        if (all.size() < 2) return;
+        java.util.List<Scene> all = Scene.all(this), mine = Folder.scenes(this);
+        if (App.prefs(this).getBoolean("cyclefolder", false) && !mine.isEmpty()) all = mine;
         String id = Scene.current(this).id;
-        int at = 0;
+        if (all.size() < 2 && (all.isEmpty() || all.get(0).id.equals(id))) return;
+        int at = -1;
         for (int i = 0; i < all.size(); i++) if (all.get(i).id.equals(id)) at = i;
         Scene.select(this, all.get((at + 1) % all.size()));
         reload();
