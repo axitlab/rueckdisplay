@@ -20,4 +20,29 @@ final class Rules {
 
     /** Nachtruhe von einer vollen Stunde bis zu einer anderen, auch über Mitternacht. Gleiche Stunden: nie. */
     static boolean night(int from, int to, int hour) { return from < to ? hour >= from && hour < to : from > to && (hour >= from || hour < to); }
+
+    /**
+     * Schritte von heute aus dem Zähler des Handys, der seit dem Neustart läuft.
+     * base: Zählerstand, bei dem der Tag begann. last: Schritte, die zuletzt für den Tag galten. Ergebnis: base, last, day.
+     */
+    static final long NO_STEPS = Long.MIN_VALUE; // noch nie gezählt. Nach einem Neustart des Handys kann base unter null liegen
+    static long[] steps(long base, long last, int day, long total, int today) {
+        if (base == NO_STEPS || day != today) return new long[]{total, 0, today}; // neuer Tag oder erstes Mal: ab jetzt zählen
+        if (total < base + last) return new long[]{total - last, last, today}; // Handy neu gestartet: Der Zähler begann wieder bei null
+        return new long[]{base, total - base, today};
+    }
+
+    /** Himmel in einem Wort aus dem Wettercode der WMO. */
+    static String sky(int code) {
+        if (code == 0) return Lang.of("Klar", "Clear");
+        if (code <= 2) return Lang.of("Wolkig", "Partly cloudy");
+        if (code == 3) return Lang.of("Bedeckt", "Overcast");
+        if (code == 45 || code == 48) return Lang.of("Nebel", "Fog");
+        if (code >= 51 && code <= 57) return Lang.of("Niesel", "Drizzle");
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Lang.of("Schnee", "Snow");
+        if (code >= 95) return Lang.of("Gewitter", "Thunderstorm");
+        if (code >= 80 && code <= 82) return Lang.of("Schauer", "Showers");
+        if (code >= 61 && code <= 67) return Lang.of("Regen", "Rain");
+        return "";
+    }
 }

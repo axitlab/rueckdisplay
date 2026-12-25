@@ -24,6 +24,16 @@ public class NotesTest {
                 && Notes.title(Notes.fields(Notes.TIMER, 6, "", "30", "15", "8")).equals("30 s / 15 s × 8"));
         String asset = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("assets/nota.html")), "UTF-8");
         check("Vorlage hat genau eine Stelle für die Daten", asset.split("\"__DATA__\"", -1).length == 2);
+        long[] s = Rules.steps(Rules.NO_STEPS, 0, 0, 5000, 2026359);
+        check("Schritte: erstes Mal beginnt bei null", s[0] == 5000 && s[1] == 0 && s[2] == 2026359);
+        s = Rules.steps(5000, 0, 2026359, 5800, 2026359);
+        check("800 Schritte später", s[0] == 5000 && s[1] == 800);
+        s = Rules.steps(5000, 800, 2026359, 120, 2026359);
+        check("Nach einem Neustart des Handys geht es bei 800 weiter", s[1] == 800 && Rules.steps(s[0], s[1], 2026359, 320, 2026359)[1] == 1000);
+        s = Rules.steps(5000, 800, 2026359, 6000, 2026360);
+        check("Neuer Tag beginnt bei null", s[0] == 6000 && s[1] == 0 && s[2] == 2026360);
+        Lang.use("en");
+        check("Himmel in Worten", Rules.sky(0).equals("Clear") && Rules.sky(2).equals("Partly cloudy") && Rules.sky(63).equals("Rain") && Rules.sky(81).equals("Showers") && Rules.sky(96).equals("Thunderstorm") && Rules.sky(73).equals("Snow"));
         if (bad > 0) System.exit(1);
     }
 }

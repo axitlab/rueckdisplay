@@ -102,6 +102,8 @@ final class Es {
           "Llamada: ");
         p("Timer until ",
           "Temporizador hasta ");
+        p(" steps",
+          " pasos");
         p("File",
           "Archivo");
         p(": Not enough free storage.",
@@ -192,6 +194,34 @@ final class Es {
           "También el texto de los mensajes");
         p("Anyone can read along on the back",
           "Detrás puede leerlo cualquiera");
+        p("Info by the clock",
+          "Datos junto al reloj");
+        p("Battery level",
+          "Nivel de batería");
+        p("Also while charging",
+          "También mientras carga");
+        p("Next calendar event",
+          "Próxima cita del calendario");
+        p("From your calendar. Anyone can read along on the back",
+          "De tu calendario. Detrás puede leerlo cualquiera");
+        p("Steps today",
+          "Pasos de hoy");
+        p("Counts while the app is running",
+          "Cuenta mientras la app está en marcha");
+        p("Weather",
+          "El tiempo");
+        p("Needs internet and comes from open-meteo.com",
+          "Necesita internet y viene de open-meteo.com");
+        p("Place for the weather",
+          "Lugar para el tiempo");
+        p("City, such as Las Palmas",
+          "Ciudad, por ejemplo Las Palmas");
+        p("The app asks open-meteo.com for this place and then for its weather about every 30 minutes.",
+          "La app pregunta a open-meteo.com por este lugar y después, cada 30 minutos más o menos, por su tiempo.");
+        p("Save",
+          "Guardar");
+        p("I couldn't find that place. Check the spelling and the internet connection.",
+          "No he encontrado ese lugar. Revisa cómo está escrito y la conexión a internet.");
         p("Settings",
           "Ajustes");
         p("Keep the rear display on",
@@ -212,10 +242,6 @@ final class Es {
           "Otro reproductor de vídeo");
         p("If videos stay black",
           "Si los vídeos se quedan en negro");
-        p("Show battery level",
-          "Mostrar nivel de batería");
-        p("By the clock, also while charging",
-          "Junto al reloj, también mientras carga");
         p("Cycle through scenes",
           "Rotar las escenas");
         p("All of them, one after another",
@@ -348,8 +374,6 @@ final class Es {
           "Fecha, por ejemplo 22/11/2027");
         p("Shows in large digits how many days are left.",
           "Muestra en grande cuántos días faltan.");
-        p("Save",
-          "Guardar");
         p("Please enter the date as day/month/year, such as 22/11/2027.",
           "Escribe la fecha como día/mes/año, por ejemplo 22/11/2027.");
         p("Work in seconds",
@@ -464,6 +488,24 @@ final class Es {
           "Listo");
         p("Long press: choose a scene",
           "Mantén pulsado: elegir escena");
+        p("Clear",
+          "Despejado");
+        p("Partly cloudy",
+          "Nubes y claros");
+        p("Overcast",
+          "Nublado");
+        p("Fog",
+          "Niebla");
+        p("Drizzle",
+          "Llovizna");
+        p("Snow",
+          "Nieve");
+        p("Thunderstorm",
+          "Tormenta");
+        p("Showers",
+          "Chubascos");
+        p("Rain",
+          "Lluvia");
         p("Fox",
           "Zorro");
         p("Jellyfish",

@@ -2,7 +2,7 @@
 
 *[Deutsche Fassung](README.md) · [English version](README.en.md)*
 
-Tus propias animaciones, vídeos, imágenes y escenas HTML en la pantalla trasera del Xiaomi 18 Pro Max. **Sin root, sin acceso a internet, sin depuración USB.** «Rückdisplay» significa pantalla trasera en alemán.
+Tus propias animaciones, vídeos, imágenes y escenas HTML en la pantalla trasera del Xiaomi 18 Pro Max. **Sin root y sin depuración USB.** Solo usa internet si activas el tiempo. «Rückdisplay» significa pantalla trasera en alemán.
 
 ![Tres móviles vistos por detrás, cada uno con una escena distinta](bilder/kopf_en.jpg)
 
@@ -18,6 +18,7 @@ Esta es una copia del proyecto original [Dustnator/Rueckdisplay](https://github.
 - Elige directamente detrás manteniendo pulsado
 - Se inicia sola tras reiniciar el móvil
 - Castellano, inglés y alemán; se cambia arriba a la derecha en la app
+- **Añadido en esta copia:** letrero LED con texto en movimiento, texto fijo y código QR con color a elegir; cuenta atrás hasta una fecha; temporizador de intervalos; rotación automática de escenas y pase de fotos de tu carpeta; modo noche por horario; batería, próxima cita, pasos y el tiempo junto al reloj
 - Solo si [la compilas tú](#tarjeta-de-música-y-avisos): una tarjeta de música con carátula y controles, además de llamadas, temporizadores y mensajes
 
 ![La app: página de inicio, selección de escenas, fuentes y elección libre de color](bilder/app_en.jpg)
@@ -59,7 +60,9 @@ Pon un único archivo HTML en la carpeta que hayas elegido, por ejemplo [`szenen
 ```
 
 ## Qué puede hacer la app
-- Sin permiso de internet, sin acceso a las notificaciones.
+- Sin acceso a las notificaciones.
+- Internet solo se usa para el tiempo, si lo activas: la app pide a open-meteo.com las coordenadas de la ciudad que escribas y después su tiempo. No envía nada más.
+- El calendario y los pasos piden su permiso al activarlos; la app solo los lee para mostrarlos junto al reloj.
 - Durante la configuración permites tres cosas: mostrarse sobre otras aplicaciones, abrir ventanas en segundo plano e inicio automático. La app las usa para devolver su ventana a la pantalla trasera (`KeeperService.java`). Puedes desactivar las tres en los ajustes.
 - Copia tus archivos y fuentes a su propio almacenamiento. Tus originales no cambian.
 - El registro y los informes de errores se quedan en tu móvil hasta que los copies tú. El registro está escrito en alemán. Échale un vistazo antes de compartirlo.

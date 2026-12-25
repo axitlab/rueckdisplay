@@ -112,6 +112,7 @@ public class RearActivity extends Activity {
         rear = id;
         ((DisplayManager) getSystemService(DISPLAY_SERVICE)).registerDisplayListener(displays, App.MAIN);
         hint();
+        Extras.listen(this);
         dimmer.changed(rearState());
         KeeperService.onCreatedOnRear(id);
     }

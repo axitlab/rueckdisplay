@@ -35,7 +35,7 @@ public class MainActivity extends Page {
     private Phone phone;
     private Choice speech;
     private LinearLayout setup, gallery;
-    private TextView name, state, start, stop, busy, rotate, cycle, nightFrom, nightTo, inbox, inboxInfo, log;
+    private TextView name, state, start, stop, busy, rotate, cycle, place, nightFrom, nightTo, inbox, inboxInfo, log;
     private FrameLayout clock;
     private final Map<String, Card> cards = new LinkedHashMap<String, Card>(); // Kennung zu Kachel
     private String shown = "";  // welche Hauptscreens die Galerie zeigt
@@ -61,6 +61,7 @@ public class MainActivity extends Page {
         head(t("Uhr und Datum", "Clock and date"));
         clock = add(new FrameLayout(this), 14);
         if (Inbox.built(this)) music();
+        info();
         settings();
         gestures();
         help();
@@ -131,6 +132,49 @@ public class MainActivity extends Page {
         check(l, t("Auch den Text der Nachrichten", "Also show the message text"), t("Hinten kann jeder mitlesen", "Anyone can read along on the back"), "messagetext", false);
     }
 
+    /** Kleine Zeilen bei der Uhr. Termin und Schritte fragen beim Einschalten nach der Erlaubnis. */
+    private void info() {
+        head(t("Angaben bei der Uhr", "Info by the clock"));
+        LinearLayout l = tile();
+        check(l, t("Akkustand", "Battery level"), t("Auch während des Ladens", "Also while charging"), "battery", false);
+        asking(l, t("Nächster Termin", "Next calendar event"), t("Aus deinem Kalender. Hinten kann jeder mitlesen", "From your calendar. Anyone can read along on the back"), "calendar", Extras.CALENDAR);
+        asking(l, t("Schritte heute", "Steps today"), t("Zählt, solange die App läuft", "Counts while the app is running"), "steps", Extras.STEPS);
+        check(l, t("Wetter", "Weather"), t("Braucht Internet und holt es von open-meteo.com", "Needs internet and comes from open-meteo.com"), Extras.on(this, "weather"), new Flip() { public void to(boolean on) {
+            App.prefs(MainActivity.this).edit().putBoolean("weather", on).apply();
+            if (on && !App.prefs(MainActivity.this).contains("wxlat")) askPlace();
+            changed("weather");
+        }});
+        place = row(l, t("Ort für das Wetter", "Place for the weather"), null, new Runnable() { public void run() { askPlace(); }});
+    }
+    private void asking(LinearLayout l, String name, String note, final String key, final String permission) {
+        check(l, name, note, Extras.on(this, key), new Flip() { public void to(boolean on) {
+            App.prefs(MainActivity.this).edit().putBoolean(key, on).apply();
+            if (on && checkSelfPermission(permission) != 0) requestPermissions(new String[]{permission}, 2);
+            Extras.listen(MainActivity.this);
+            changed(key);
+        }});
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code != 2) return;
+        Extras.listen(this);
+        changed("info");
+    }
+    private void askPlace() {
+        final android.widget.EditText in = field(t("Stadt, zum Beispiel Las Palmas", "City, such as Las Palmas"), android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS, App.prefs(this).getString("wxplace", null), 1);
+        ask(new Sheet(this, t("Ort für das Wetter", "Place for the weather"), t("Die App fragt open-meteo.com nach diesem Ort und danach etwa alle 30 Minuten nach seinem Wetter.", "The app asks open-meteo.com for this place and then for its weather about every 30 minutes."))
+                .add(in, 16)
+                .button(t("Speichern", "Save"), true, new Runnable() { public void run() {
+                    String name = in.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    Extras.place(MainActivity.this, name, new Extras.Found() { public void place(String found) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (found == null) say(t("Das ging nicht", "That didn't work"), t("Den Ort habe ich nicht gefunden. Prüfe die Schreibweise und die Internetverbindung.", "I couldn't find that place. Check the spelling and the internet connection."));
+                        else changed("weather");
+                    }});
+                }})
+                .button(t("Abbrechen", "Cancel"), false, null));
+    }
+
     private void settings() {
         head(t("Einstellungen", "Settings"));
         LinearLayout l = tile();
@@ -139,7 +183,6 @@ public class MainActivity extends Page {
         check(l, t("Bildschirm füllen", "Fill the screen"), t("Sonst mit Rand", "Otherwise with borders"), "fill", true);
         check(l, t("Kamerabereich aussparen", "Keep the camera area clear"), null, "cut", false);
         check(l, t("Anderer Videoplayer", "Other video player"), t("Falls Videos schwarz bleiben", "If videos stay black"), "player", false);
-        check(l, t("Akkustand zeigen", "Show battery level"), t("Bei der Uhr, auch während des Ladens", "By the clock, also while charging"), "battery", false);
         cycle = row(l, t("Hauptscreens durchwechseln", "Cycle through scenes"), t("Alle der Reihe nach", "All of them, one after another"), new Runnable() { public void run() {
             int[] steps = {0, 1, 5, 15, 30, 60};
             int at = 0;
@@ -248,6 +291,7 @@ public class MainActivity extends Page {
         stop.setVisibility(runs ? View.VISIBLE : View.GONE);
         setup.setVisibility(Permits.all(this) ? View.GONE : View.VISIBLE);
         rotate.setText(App.rotation(this) + "°  ›");
+        place.setText(App.prefs(this).getString("wxplace", "–") + "  ›");
         nightFrom.setText(App.nightFrom(this) + ":00  ›");
         nightTo.setText(App.nightTo(this) + ":00  ›");
         cycle.setText((App.cycle(this) == 0 ? t("Aus", "Off") : App.cycle(this) + " min") + "  ›");

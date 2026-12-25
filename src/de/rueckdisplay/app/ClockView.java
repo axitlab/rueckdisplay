@@ -111,8 +111,8 @@ final class ClockView extends View {
         if (d.isEmpty()) dateBox.set(timeBox); else face.date(c, d, x, y + size * .42f, size, small, side, dateBox);
 
         List<String> lines = this.lines;
-        String power = App.battery(getContext()) ? battery(getContext()) : null;
-        if (power != null) { lines = new ArrayList<String>(lines); lines.add(0, power); }
+        List<String> extra = Extras.lines(getContext());
+        if (!extra.isEmpty()) { extra.addAll(lines); lines = extra; }
         note.setTextSize(size * .24f);
         note.setTextAlign(side == .5f ? Paint.Align.CENTER : side == 0 ? Paint.Align.LEFT : Paint.Align.RIGHT);
         for (int i = 0; i < lines.size(); i++) {
