@@ -48,6 +48,16 @@ final class ClockView extends View {
     /** Zeilen unter dem Datum, bei einer Uhr unten darüber: was läuft und was sich gemeldet hat. */
     void lines(List<String> l) { lines = l; invalidate(); }
 
+    /** Akkustand als eigene Zeile, mit Hinweis, solange das Handy lädt. Null, wenn er sich nicht lesen lässt. */
+    static String battery(Context c) {
+        try {
+            android.content.Intent i = c.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            int level = i.getIntExtra("level", -1), scale = i.getIntExtra("scale", 100), plugged = i.getIntExtra("plugged", 0);
+            if (level < 0 || scale <= 0) return null;
+            return Math.round(level * 100f / scale) + " %" + (plugged != 0 ? Lang.of(" · lädt", " · charging") : "");
+        } catch (Throwable t) { return null; }
+    }
+
     /** Sofort neu zeichnen: Während das Handy schläft, bleibt der Minutentakt stehen. */
     void refresh() { removeCallbacks(tick); tick.run(); }
 
@@ -100,6 +110,9 @@ final class ClockView extends View {
         face.time(c, t, x, y, size, side, timeBox);
         if (d.isEmpty()) dateBox.set(timeBox); else face.date(c, d, x, y + size * .42f, size, small, side, dateBox);
 
+        List<String> lines = this.lines;
+        String power = App.battery(getContext()) ? battery(getContext()) : null;
+        if (power != null) { lines = new ArrayList<String>(lines); lines.add(0, power); }
         note.setTextSize(size * .24f);
         note.setTextAlign(side == .5f ? Paint.Align.CENTER : side == 0 ? Paint.Align.LEFT : Paint.Align.RIGHT);
         for (int i = 0; i < lines.size(); i++) {

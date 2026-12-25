@@ -30,6 +30,9 @@ public final class App extends Application {
     static boolean lit(Context c) { return prefs(c).getBoolean("lit", false); }
     static boolean avoidCamera(Context c) { return prefs(c).getBoolean("cut", false); }
     static boolean aod(Context c) { return prefs(c).getBoolean("aod", true); }
+    static boolean battery(Context c) { return prefs(c).getBoolean("battery", false); }
+    /** Minuten, nach denen der nächste Hauptscreen kommt. 0: nie. */
+    static int cycle(Context c) { return prefs(c).getInt("cycle", 0); }
     static boolean auto(Context c) { return prefs(c).getBoolean("auto", true); }
     static boolean music(Context c) { return prefs(c).getBoolean("music", true); }
     static boolean live(Context c) { return prefs(c).getBoolean("live", true); }

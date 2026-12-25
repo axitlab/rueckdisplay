@@ -35,7 +35,7 @@ public class MainActivity extends Page {
     private Phone phone;
     private Choice speech;
     private LinearLayout setup, gallery;
-    private TextView name, state, start, stop, busy, rotate, inbox, inboxInfo, log;
+    private TextView name, state, start, stop, busy, rotate, cycle, inbox, inboxInfo, log;
     private FrameLayout clock;
     private final Map<String, Card> cards = new LinkedHashMap<String, Card>(); // Kennung zu Kachel
     private String shown = "";  // welche Hauptscreens die Galerie zeigt
@@ -139,6 +139,14 @@ public class MainActivity extends Page {
         check(l, t("Bildschirm füllen", "Fill the screen"), t("Sonst mit Rand", "Otherwise with borders"), "fill", true);
         check(l, t("Kamerabereich aussparen", "Keep the camera area clear"), null, "cut", false);
         check(l, t("Anderer Videoplayer", "Other video player"), t("Falls Videos schwarz bleiben", "If videos stay black"), "player", false);
+        check(l, t("Akkustand zeigen", "Show battery level"), t("Bei der Uhr, auch während des Ladens", "By the clock, also while charging"), "battery", false);
+        cycle = row(l, t("Hauptscreens durchwechseln", "Cycle through scenes"), t("Alle der Reihe nach", "All of them, one after another"), new Runnable() { public void run() {
+            int[] steps = {0, 5, 15, 30, 60};
+            int at = 0;
+            for (int i = 0; i < steps.length; i++) if (steps[i] == App.cycle(MainActivity.this)) at = i;
+            App.prefs(MainActivity.this).edit().putInt("cycle", steps[(at + 1) % steps.length]).putLong("cycled", System.currentTimeMillis()).apply();
+            changed("cycle");
+        }});
         rotate = row(l, t("Drehen", "Rotate"), null, new Runnable() { public void run() {
             App.prefs(MainActivity.this).edit().putInt("rot", (App.rotation(MainActivity.this) + 90) % 360).apply();
             changed("rot");
@@ -230,6 +238,7 @@ public class MainActivity extends Page {
         stop.setVisibility(runs ? View.VISIBLE : View.GONE);
         setup.setVisibility(Permits.all(this) ? View.GONE : View.VISIBLE);
         rotate.setText(App.rotation(this) + "°  ›");
+        cycle.setText((App.cycle(this) == 0 ? t("Aus", "Off") : App.cycle(this) + " min") + "  ›");
         if (inbox != null) {
             boolean listens = Inbox.allowed(this);
             inboxInfo.setText(listens ? t("Läuft Musik, erscheint hinten eine Karte mit Cover und Tasten. Antippen vergrößert sie.",

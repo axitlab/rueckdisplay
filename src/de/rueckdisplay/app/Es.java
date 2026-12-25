@@ -74,6 +74,8 @@ final class Es {
           "Color propio ");
         p("Pick any color",
           "Elegir cualquier color");
+        p(" · charging",
+          " · cargando");
         p("keeps crashing",
           "se bloquea una y otra vez");
         p("no picture",
@@ -210,6 +212,14 @@ final class Es {
           "Otro reproductor de vídeo");
         p("If videos stay black",
           "Si los vídeos se quedan en negro");
+        p("Show battery level",
+          "Mostrar nivel de batería");
+        p("By the clock, also while charging",
+          "Junto al reloj, también mientras carga");
+        p("Cycle through scenes",
+          "Rotar las escenas");
+        p("All of them, one after another",
+          "Todas, una tras otra");
         p("Rotate",
           "Girar");
         p("Preview on this display",
@@ -262,6 +272,8 @@ final class Es {
           "Reiniciar");
         p("Show on rear display",
           "Mostrar en la pantalla trasera");
+        p("Off",
+          "Desactivado");
         p("While music is playing, a card with cover and controls appears on the back. Tap it to enlarge it.",
           "Cuando suena música, detrás aparece una tarjeta con la carátula y los controles. Tócala para ampliarla.");
         p("Shows what is playing (Spotify and others) on top of the animation, plus calls, timers, navigation and new messages. For that the app needs access to notifications.",

@@ -67,7 +67,7 @@ final class Scene {
     }
 
     static void select(Context c, Scene s) {
-        App.prefs(c).edit().putString("scene", s.id).apply();
+        App.prefs(c).edit().putString("scene", s.id).putLong("cycled", System.currentTimeMillis()).apply();
         App.log("Hauptscreen: " + s.title);
     }
 

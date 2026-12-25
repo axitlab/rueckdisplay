@@ -43,6 +43,27 @@ public class RearActivity extends Activity {
         @Override public void onDisplayChanged(int id) { if (id == rear && onRear()) dimmer.changed(rearState()); }
     };
     private final Runnable redraw = new Runnable() { public void run() { if (view != null) view.refreshClock(); }};
+    /** Hauptscreens der Reihe nach, wenn das eingestellt ist. Gedimmt steht dieser Takt, dann fragt minute() nach. */
+    private final Runnable turn = new Runnable() { public void run() {
+        cycle();
+        App.MAIN.removeCallbacks(this);
+        if (started) App.MAIN.postDelayed(this, 30000);
+    }};
+    private void cycle() {
+        int min = App.cycle(this);
+        if (min <= 0 || picker != null || !onRear()) return;
+        long now = System.currentTimeMillis(), last = App.prefs(this).getLong("cycled", 0);
+        if (last == 0 || last > now) { App.prefs(this).edit().putLong("cycled", now).apply(); return; }
+        if (now - last < min * 60000L) return;
+        java.util.List<Scene> all = Scene.all(this);
+        if (all.size() < 2) return;
+        String id = Scene.current(this).id;
+        int at = 0;
+        for (int i = 0; i < all.size(); i++) if (all.get(i).id.equals(id)) at = i;
+        Scene.select(this, all.get((at + 1) % all.size()));
+        reload();
+        if (MainActivity.onScene != null) MainActivity.onScene.run();
+    }
     private float x0, y0;
     private long t0, startedAt;
     private boolean oneFinger, eaten;
@@ -82,6 +103,7 @@ public class RearActivity extends Activity {
     static void minute() {
         if (current == null || !current.onRear()) return;
         current.view.check();
+        current.cycle();
         current.dimmer.minute();
     }
     /** Eine Schriftfarbe ausprobieren, solange der Finger auf dem Farbfeld liegt. */
@@ -196,6 +218,7 @@ public class RearActivity extends Activity {
             view.play(!dimmer.dim());
             view.refreshClock();
             dimmer.started(true);
+            turn.run();
             KeeperService.onShownOnRear();
         }
     }
@@ -203,6 +226,7 @@ public class RearActivity extends Activity {
         super.onStop();
         started = false;
         App.MAIN.removeCallbacks(longPress);
+        App.MAIN.removeCallbacks(turn);
         if (view != null) { closePicker(); view.play(false); dimmer.started(false); KeeperService.onHidden(); }
     }
     @Override protected void onDestroy() {
