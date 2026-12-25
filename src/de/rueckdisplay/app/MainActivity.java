@@ -84,9 +84,9 @@ public class MainActivity extends Page {
         phone = new Phone(this, false);
         phone.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { preview(); }});
         f.addView(phone, new FrameLayout.LayoutParams(-1, -2));
-        speech = new Choice(this, new String[]{"DE", "EN"}, new String[]{"Deutsch", "English"}, new Choice.Pick() { public void at(int i) { if (Lang.german() != (i == 0)) speak(i == 0); }});
-        speech.set(Lang.german() ? 0 : 1);
-        f.addView(speech, new FrameLayout.LayoutParams(dp(96), -2, Gravity.TOP | Gravity.RIGHT));
+        speech = new Choice(this, new String[]{"DE", "EN", "ES"}, new String[]{"Deutsch", "English", "Español"}, new Choice.Pick() { public void at(int i) { if (!Lang.code().equals(Lang.CODES[i])) speak(Lang.CODES[i]); }});
+        speech.set(java.util.Arrays.asList(Lang.CODES).indexOf(Lang.code()));
+        f.addView(speech, new FrameLayout.LayoutParams(dp(138), -2, Gravity.TOP | Gravity.RIGHT));
         root.addView(f, new LinearLayout.LayoutParams(-1, -2));
 
         name = add(Ui.label(this, "", 34, Ui.TEXT, Fonts.title(this)), -26);
@@ -182,11 +182,11 @@ public class MainActivity extends Page {
     private void preview() { startActivity(new Intent(this, PreviewActivity.class)); }
 
     /** Sprache wechseln: Diese Seite entsteht neu, die Uhr hinten und die Mitteilung ziehen mit. */
-    private void speak(boolean german) {
-        String s = Lang.choice(german);
+    private void speak(String code) {
+        String s = Lang.choice(code);
         App.prefs(this).edit().putString("lang", s).apply();
         Lang.use(s);
-        App.log("Sprache: " + (german ? "Deutsch" : "Englisch"));
+        App.log("Sprache: " + (code.equals("de") ? "Deutsch" : code.equals("es") ? "Spanisch" : "Englisch"));
         RearActivity.restyle();
         KeeperService.relabel();
         recreate();

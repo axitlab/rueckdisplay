@@ -1,6 +1,6 @@
 # Rückdisplay
 
-*[Deutsche Fassung](README.md)*
+*[Deutsche Fassung](README.md) · [Versión en castellano](README.es.md)*
 
 Your own animations, videos, images and HTML scenes on the rear display of the Xiaomi 18 Pro Max. **No root, no internet access, no USB debugging.** "Rückdisplay" is German for rear display.
 

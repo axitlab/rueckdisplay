@@ -1,6 +1,6 @@
 # Rückdisplay
 
-*[English version](README.en.md)*
+*[English version](README.en.md) · [Versión en castellano](README.es.md)*
 
 Eigene Animationen, Videos, Bilder und HTML-Szenen auf dem Rückdisplay des Xiaomi 18 Pro Max. **Ohne Root, ohne Internetzugriff, ohne USB-Debugging.**
 

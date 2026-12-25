@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** Sprache: geht mit dem Handy mit oder ist fest gewählt, und in beiden Sprachen fehlt nichts. */
+/** Sprache: geht mit dem Handy mit oder ist fest gewählt, und in keiner Sprache fehlt etwas. */
 public class LangTest {
     static int bad;
     static void check(String s, boolean ok) { if (!ok) bad++; System.out.println((ok ? "ok " : "FEHLER ") + s); }
@@ -36,18 +36,18 @@ public class LangTest {
         check("Deutsches Handy: deutsch", Lang.german() && Lang.of("ja", "yes").equals("ja") && day().equals("Mittwoch"));
         check("Region bleibt erhalten", Lang.locale().getCountry().equals("AT"));
         complete("Deutsch: ");
-        check("Wahl Englisch wird gemerkt, Wahl Deutsch geht mit dem Handy mit", Lang.choice(false).equals("en") && Lang.choice(true).isEmpty());
-        Lang.use(Lang.choice(false));
+        check("Wahl Englisch wird gemerkt, Wahl Deutsch geht mit dem Handy mit", Lang.choice("en").equals("en") && Lang.choice("de").isEmpty());
+        Lang.use(Lang.choice("en"));
         check("Umgeschaltet: englisch, auch Wochentage", !Lang.german() && Lang.of("ja", "yes").equals("yes") && day().equals("Wednesday"));
         check("weiter mit der Region des Handys", Lang.locale().getCountry().equals("AT"));
         complete("Englisch: ");
-        Lang.use(Lang.choice(true));
+        Lang.use(Lang.choice("de"));
         check("Zurück auf Deutsch", Lang.german() && day().equals("Mittwoch"));
 
         phone("en", "US");
         Lang.use("");
         check("Englisches Handy: englisch", !Lang.german() && day().equals("Wednesday"));
-        Lang.use(Lang.choice(true));
+        Lang.use(Lang.choice("de"));
         check("dort fest auf Deutsch gestellt", Lang.german() && day().equals("Mittwoch"));
         phone("de", "DE");
         check("und das bleibt auch nach einem Wechsel des Handys so", Lang.german());
@@ -60,6 +60,16 @@ public class LangTest {
         Lang.use("quatsch");
         check("Unbekannter Wert: wie das Handy", !Lang.german() && day().equals("mercredi"));
 
+        phone("es", "ES");
+        Lang.use("");
+        check("Spanisches Handy: spanisch, auch Wochentage", Lang.code().equals("es") && Lang.of("Stoppen", "Stop").equals("Detener") && day().equals("miércoles"));
+        check("Ohne spanischen Eintrag bleibt der englische Text", Lang.of("ja", "yes").equals("yes"));
+        check("Wahl Spanisch geht dort mit dem Handy mit, Englisch wird gemerkt", Lang.choice("es").isEmpty() && Lang.choice("en").equals("en"));
+        complete("Spanisch: ");
+        phone("de", "DE");
+        Lang.use(Lang.choice("es"));
+        check("Deutsches Handy fest auf Spanisch", Lang.code().equals("es") && !Lang.german() && day().equals("miércoles"));
+
         Runnable me = new Runnable() { public void run() {} };
         Deck d = new Deck();
         d.watch(me);
@@ -69,6 +79,8 @@ public class LangTest {
         check("Zeilen auf dem gedimmten Display: " + d.lines(2, "HH:mm"), d.lines(2, "HH:mm").toString().equals("[Anruf: Mama, Timer bis 20:26]"));
         Lang.use("en");
         check("auf Englisch: " + d.lines(2, "h:mm a"), d.lines(2, "h:mm a").toString().matches("\\[Call: Mama, Timer until 8:26.(PM|pm|p\\.m\\.)\\]"));
+        Lang.use("es");
+        check("auf Spanisch: " + d.lines(2, "HH:mm"), d.lines(2, "HH:mm").toString().equals("[Llamada: Mama, Temporizador hasta 20:26]"));
         if (bad > 0) System.exit(1);
     }
 }
