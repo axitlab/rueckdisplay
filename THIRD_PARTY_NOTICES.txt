@@ -1,2 +1,6 @@
 Schriften der App und der Uhr / Fonts of the app and the clock
 SIL Open Font License 1.1, Urheber und Lizenztext / copyright and license text: assets/schriften/LIZENZ.txt
+
+QR Code Generator for JavaScript (in assets/nota.html)
+Copyright (c) 2009 Kazuhiko Arase, MIT license: http://www.opensource.org/licenses/mit-license.php
+The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.

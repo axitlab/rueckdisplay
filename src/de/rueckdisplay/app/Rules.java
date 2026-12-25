@@ -17,4 +17,7 @@ final class Rules {
     }
 
     private Rules() {}
+
+    /** Nachtruhe von einer vollen Stunde bis zu einer anderen, auch über Mitternacht. Gleiche Stunden: nie. */
+    static boolean night(int from, int to, int hour) { return from < to ? hour >= from && hour < to : from > to && (hour >= from || hour < to); }
 }

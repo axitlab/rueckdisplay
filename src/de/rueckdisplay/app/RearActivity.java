@@ -30,7 +30,7 @@ public class RearActivity extends Activity {
             if (view == null) return;
             if (on) { closePicker(); dropHint(); }
             view.dim(on);
-            view.play(started && !on);
+            view.play(started && !on && !night);
         }
         @Override public void push() { RearActivity.this.push(); }
         @Override public void redraw() { if (view != null) view.refreshClock(); }
@@ -45,10 +45,28 @@ public class RearActivity extends Activity {
     private final Runnable redraw = new Runnable() { public void run() { if (view != null) view.refreshClock(); }};
     /** Hauptscreens der Reihe nach, wenn das eingestellt ist. Gedimmt steht dieser Takt, dann fragt minute() nach. */
     private final Runnable turn = new Runnable() { public void run() {
+        night();
         cycle();
         App.MAIN.removeCallbacks(this);
         if (started) App.MAIN.postDelayed(this, 30000);
     }};
+    /** Nachtruhe: Schwarz über allem, die Animation ruht. Lange drücken öffnet weiter die Auswahl. */
+    private View black;
+    private boolean night;
+    private void night() {
+        boolean on = App.night(this);
+        if (on == night || !onRear()) return;
+        night = on;
+        if (on) {
+            closePicker();
+            dropHint();
+            black = new View(this);
+            black.setBackgroundColor(Color.BLACK);
+            root.addView(black, new FrameLayout.LayoutParams(-1, -1));
+        } else if (black != null) { root.removeView(black); black = null; }
+        view.play(started && !dimmer.dim() && !night);
+        App.log(on ? "Nachtruhe beginnt" : "Nachtruhe vorbei");
+    }
     private void cycle() {
         int min = App.cycle(this);
         if (min <= 0 || picker != null || !onRear()) return;
@@ -103,6 +121,7 @@ public class RearActivity extends Activity {
     static void minute() {
         if (current == null || !current.onRear()) return;
         current.view.check();
+        current.night();
         current.cycle();
         current.dimmer.minute();
     }
@@ -146,7 +165,8 @@ public class RearActivity extends Activity {
         view = new ContentView(this, Scene.current(this), ContentView.FULL, null);
         root.addView(view, 0, new FrameLayout.LayoutParams(-1, -1));
         view.dim(dimmer.dim());
-        view.play(started && !dimmer.dim());
+        view.play(started && !dimmer.dim() && !night);
+        night();
         old.animate().alpha(0).setStartDelay(500).setDuration(350).withEndAction(new Runnable() { public void run() { root.removeView(old); old.close(); }});
     }
 
@@ -215,7 +235,7 @@ public class RearActivity extends Activity {
         started = true;
         startedAt = SystemClock.elapsedRealtime();
         if (view != null) {
-            view.play(!dimmer.dim());
+            view.play(!dimmer.dim() && !night);
             view.refreshClock();
             dimmer.started(true);
             turn.run();

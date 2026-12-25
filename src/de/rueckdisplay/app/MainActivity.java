@@ -35,7 +35,7 @@ public class MainActivity extends Page {
     private Phone phone;
     private Choice speech;
     private LinearLayout setup, gallery;
-    private TextView name, state, start, stop, busy, rotate, cycle, inbox, inboxInfo, log;
+    private TextView name, state, start, stop, busy, rotate, cycle, nightFrom, nightTo, inbox, inboxInfo, log;
     private FrameLayout clock;
     private final Map<String, Card> cards = new LinkedHashMap<String, Card>(); // Kennung zu Kachel
     private String shown = "";  // welche Hauptscreens die Galerie zeigt
@@ -147,11 +147,20 @@ public class MainActivity extends Page {
             App.prefs(MainActivity.this).edit().putInt("cycle", steps[(at + 1) % steps.length]).putLong("cycled", System.currentTimeMillis()).apply();
             changed("cycle");
         }});
+        check(l, t("Nachtruhe", "Night mode"), t("In dieser Zeit bleibt das Rückdisplay schwarz", "The rear display stays black during these hours"), "night", false);
+        nightFrom = row(l, t("Nachtruhe von", "Night mode from"), null, new Runnable() { public void run() { hour("nightfrom", App.nightFrom(MainActivity.this)); }});
+        nightTo = row(l, t("Nachtruhe bis", "Night mode until"), null, new Runnable() { public void run() { hour("nightto", App.nightTo(MainActivity.this)); }});
         rotate = row(l, t("Drehen", "Rotate"), null, new Runnable() { public void run() {
             App.prefs(MainActivity.this).edit().putInt("rot", (App.rotation(MainActivity.this) + 90) % 360).apply();
             changed("rot");
         }});
         row(l, t("Vorschau auf diesem Display", "Preview on this display"), null, new Runnable() { public void run() { preview(); }});
+    }
+
+    /** Antippen stellt eine Stunde weiter. */
+    private void hour(String key, int now) {
+        App.prefs(this).edit().putInt(key, (now + 1) % 24).apply();
+        changed(key);
     }
 
     private void gestures() {
@@ -238,6 +247,8 @@ public class MainActivity extends Page {
         stop.setVisibility(runs ? View.VISIBLE : View.GONE);
         setup.setVisibility(Permits.all(this) ? View.GONE : View.VISIBLE);
         rotate.setText(App.rotation(this) + "°  ›");
+        nightFrom.setText(App.nightFrom(this) + ":00  ›");
+        nightTo.setText(App.nightTo(this) + ":00  ›");
         cycle.setText((App.cycle(this) == 0 ? t("Aus", "Off") : App.cycle(this) + " min") + "  ›");
         if (inbox != null) {
             boolean listens = Inbox.allowed(this);
@@ -275,8 +286,11 @@ public class MainActivity extends Page {
             Card folder = card(new Icon(this, Icon.FOLDER), dir ? Folder.name(this) : t("Eigener Ordner", "Your own folder"), new Runnable() { public void run() { askFolder(); }});
             file.note(t("Video, Bild oder HTML", "Video, image or HTML"));
             folder.note(dir ? scenes() : t("Alles darin auf einmal", "Everything in it at once"));
+            Card note = card(new Icon(this, Icon.PLUS), t("Text oder QR-Code", "Text or QR code"), new Runnable() { public void run() { askNote(); }});
+            note.note(t("Immer sichtbar", "Always visible"));
             place(0, file);
             place(1, folder);
+            place(2, note);
             for (int i = 0; i < all.size(); i++) {
                 final Scene s = all.get(i);
                 ImageView picture = new ImageView(this);
@@ -284,7 +298,7 @@ public class MainActivity extends Page {
                 Card c = card(picture, s.title(), new Runnable() { public void run() { choose(s); }});
                 c.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { askScene(s); return true; }});
                 cards.put(s.id, c);
-                place(i + 2, c);
+                place(i + 3, c);
             }
         }
         String before = now == null ? "" : now.id;
@@ -352,6 +366,40 @@ public class MainActivity extends Page {
     }
 
     private void showBusy(String s) { busy.setText(s); busy.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE); }
+
+    // Fester Text oder QR-Code
+    private void askNote() {
+        final android.widget.EditText in = new android.widget.EditText(this);
+        in.setTextSize(16);
+        in.setTextColor(Ui.TEXT);
+        in.setHintTextColor(Ui.GRAY);
+        in.setHint(t("Text, Link oder WLAN-Daten", "Text, link or Wi-Fi details"));
+        in.setTypeface(Fonts.plain(this));
+        in.setMinLines(2);
+        in.setMaxLines(5);
+        in.setGravity(Gravity.TOP);
+        in.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(Notes.MAX)});
+        in.setBackground(Ui.plate(Ui.LINE, dp(14)));
+        in.setPadding(dp(14), dp(12), dp(14), dp(12));
+        ask(new Sheet(this, t("Text oder QR-Code", "Text or QR code"), t("Erscheint als eigener Hauptscreen, groß und ohne Uhr. Die Uhr kannst du dort wieder einschalten.",
+                "Appears as a scene of its own, large and without the clock. You can turn the clock back on there."))
+                .add(in, 16)
+                .button(t("Als Text zeigen", "Show as text"), true, new Runnable() { public void run() { makeNote(in.getText().toString(), false); }})
+                .button(t("Als QR-Code zeigen", "Show as QR code"), false, new Runnable() { public void run() { makeNote(in.getText().toString(), true); }})
+                .button(t("Abbrechen", "Cancel"), false, null));
+    }
+    private void makeNote(String text, boolean qr) {
+        if (text.trim().isEmpty()) return;
+        try {
+            Scene s = Notes.make(this, text.trim(), qr);
+            Scene.select(this, s);
+            if (onScene != null) onScene.run();
+            changed("scene");
+        } catch (Exception e) {
+            App.log("Text oder QR-Code: " + e);
+            say(t("Das ging nicht", "That didn't work"), String.valueOf(e.getMessage()));
+        }
+    }
 
     // Eigener Ordner
 

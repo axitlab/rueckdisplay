@@ -33,6 +33,10 @@ public final class App extends Application {
     static boolean battery(Context c) { return prefs(c).getBoolean("battery", false); }
     /** Minuten, nach denen der nächste Hauptscreen kommt. 0: nie. */
     static int cycle(Context c) { return prefs(c).getInt("cycle", 0); }
+    /** Nachtruhe: In dieser Zeit bleibt das Rückdisplay schwarz. */
+    static boolean night(Context c) { return prefs(c).getBoolean("night", false) && Rules.night(nightFrom(c), nightTo(c), java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)); }
+    static int nightFrom(Context c) { return prefs(c).getInt("nightfrom", 23); }
+    static int nightTo(Context c) { return prefs(c).getInt("nightto", 7); }
     static boolean auto(Context c) { return prefs(c).getBoolean("auto", true); }
     static boolean music(Context c) { return prefs(c).getBoolean("music", true); }
     static boolean live(Context c) { return prefs(c).getBoolean("live", true); }

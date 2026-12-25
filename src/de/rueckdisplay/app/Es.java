@@ -220,6 +220,14 @@ final class Es {
           "Rotar las escenas");
         p("All of them, one after another",
           "Todas, una tras otra");
+        p("Night mode",
+          "Modo noche");
+        p("The rear display stays black during these hours",
+          "La pantalla trasera se queda en negro en ese horario");
+        p("Night mode from",
+          "Modo noche desde");
+        p("Night mode until",
+          "Modo noche hasta");
         p("Rotate",
           "Girar");
         p("Preview on this display",
@@ -286,6 +294,10 @@ final class Es {
           "Vídeo, imagen o HTML");
         p("Everything in it at once",
           "Todo su contenido de una vez");
+        p("Text or QR code",
+          "Texto o código QR");
+        p("Always visible",
+          "Siempre visible");
         p(". Tap for the preview",
           ". Toca para ver la vista previa");
         p("Font, color and size",
@@ -304,6 +316,14 @@ final class Es {
           "Ajustar su reloj");
         p("Remove it from the selection? Your original file is kept.",
           "¿Quitarla de la selección? Tu archivo original se conserva.");
+        p("Text, link or Wi-Fi details",
+          "Texto, enlace o datos del wifi");
+        p("Appears as a scene of its own, large and without the clock. You can turn the clock back on there.",
+          "Aparece como una escena propia, en grande y sin reloj. Puedes volver a activar el reloj en ella.");
+        p("Show as text",
+          "Mostrar como texto");
+        p("Show as QR code",
+          "Mostrar como código QR");
         p(" scene",
           " escena");
         p(" scenes",
